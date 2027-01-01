@@ -20,13 +20,13 @@ const router = Router();
 
 router.post(
   '/register',
-  validateBody(registerUserSchema),
+  ctrlWrapper(validateBody(registerUserSchema)),
   ctrlWrapper(registerUserController)
 );
 
 router.post(
   '/login',
-  validateBody(loginUserSchema),
+  ctrlWrapper(validateBody(loginUserSchema)),
   ctrlWrapper(loginUserController)
 );
 
@@ -36,13 +36,13 @@ router.post('/logout', ctrlWrapper(logoutUserController));
 
 router.post(
   '/send-reset-email',
-  validateBody(sendResetEmailSchema),
+  ctrlWrapper(validateBody(sendResetEmailSchema)),
   ctrlWrapper(sendResetEmailController)
 );
 
 router.post(
   '/reset-pwd',
-  validateBody(resetPasswordSchema),
+  ctrlWrapper(validateBody(resetPasswordSchema)),
   ctrlWrapper(resetPasswordController)
 );
 

@@ -19,7 +19,7 @@ import {
 const router = Router();
 
 // Всі роути контактів вимагають автентифікації
-router.use(authenticate);
+router.use(ctrlWrapper(authenticate));
 
 router.get('/contacts', ctrlWrapper(getContactsController));
 router.get(
@@ -30,14 +30,14 @@ router.get(
 router.post(
   '/contacts',
   upload.single('photo'),
-  validateBody(createContactSchema),
+  ctrlWrapper(validateBody(createContactSchema)),
   ctrlWrapper(createContactController)
 );
 router.patch(
   '/contacts/:contactId',
   isValidId,
   upload.single('photo'),
-  validateBody(updateContactSchema),
+  ctrlWrapper(validateBody(updateContactSchema)),
   ctrlWrapper(patchContactController)
 );
 router.delete(

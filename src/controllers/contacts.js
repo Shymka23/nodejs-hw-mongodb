@@ -1,5 +1,6 @@
 import createHttpError from 'http-errors';
 import { uploadImage } from '../utils/cloudinaryService.js';
+import { removeTemporaryUpload } from '../middlewares/uploadMiddleware.js';
 import {
   getAllContacts,
   getContactById,
@@ -63,10 +64,9 @@ export const patchContactController = async (req, res) => {
 
   if (req.file) {
     try {
+      if (!await getContactById(contactId, userId)) throw createHttpError(404, 'Contact not found');
       photoUrl = await uploadImage(req.file);
-    } catch {
-      throw createHttpError(500, 'Failed to upload photo');
-    }
+    } finally { await removeTemporaryUpload(req.file); }
   }
 
   const result = await updateContact(

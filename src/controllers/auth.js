@@ -24,6 +24,8 @@ export const loginUserController = async (req, res) => {
 
   res.cookie('refreshToken', refreshToken, {
     httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
     expires: new Date(Date.now() + THIRTY_DAYS),
   });
 
@@ -43,6 +45,8 @@ export const refreshUserSessionController = async (req, res) => {
 
   res.cookie('refreshToken', newRefreshToken, {
     httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
     expires: new Date(Date.now() + THIRTY_DAYS),
   });
 
@@ -56,11 +60,8 @@ export const refreshUserSessionController = async (req, res) => {
 };
 
 export const logoutUserController = async (req, res) => {
-  const { sessionId } = req.cookies;
-
-  if (sessionId) {
-    await logoutUser(sessionId);
-  }
+  const { refreshToken } = req.cookies;
+  await logoutUser(refreshToken);
 
   res.clearCookie('refreshToken');
   res.clearCookie('sessionId');

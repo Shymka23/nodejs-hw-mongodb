@@ -8,7 +8,7 @@ import authRouter from './routers/auth.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { notFoundHandler } from './middlewares/notFoundHandler.js';
 
-export const startServer = () => {
+export const createApp = () => {
   const app = express();
 
   // Middleware
@@ -19,9 +19,8 @@ export const startServer = () => {
   // Logger
   app.use(
     pino({
-      transport: {
-        target: 'pino-pretty',
-      },
+      redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
+      ...(process.env.NODE_ENV === 'production' ? {} : { transport: { target: 'pino-pretty' } }),
     })
   );
 
@@ -35,9 +34,14 @@ export const startServer = () => {
   // Global error handler
   app.use(errorHandler);
 
+  return app;
+};
+
+export const startServer = () => {
+  const app = createApp();
   const PORT = process.env.PORT || 3000;
 
-  app.listen(PORT, () => {
+  return app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
   });
 };

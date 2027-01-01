@@ -1,5 +1,6 @@
 import { v2 as cloudinary } from 'cloudinary';
 import { getEnvVar } from './getEnvVar.js';
+import { removeTemporaryUpload } from '../middlewares/uploadMiddleware.js';
 
 cloudinary.config({
   cloud_name: getEnvVar('CLOUDINARY_CLOUD_NAME'),
@@ -19,8 +20,7 @@ export const uploadImage = async file => {
     });
 
     return result.secure_url;
-  } catch (error) {
-    console.error('Error uploading to Cloudinary:', error);
-    throw error;
+  } finally {
+    await removeTemporaryUpload(file);
   }
 };
