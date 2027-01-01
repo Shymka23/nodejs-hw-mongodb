@@ -8,6 +8,8 @@ import { SessionsCollection } from '../db/models/session.js';
 import { getEnvVar } from '../utils/getEnvVar.js';
 import { sendResetPasswordEmail } from '../utils/emailService.js';
 
+const isSessionToken = value => typeof value === 'string' && /^[A-Za-z0-9+/]{40}$/.test(value);
+
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
 
@@ -65,18 +67,12 @@ export const loginUser = async payload => {
 };
 
 export const refreshUserSession = async refreshToken => {
-  const session = await SessionsCollection.findOne({ refreshToken });
-
-  if (!session) {
-    throw createHttpError(401, 'Session not found');
-  }
-
-  if (new Date() > session.refreshTokenValidUntil) {
-    throw createHttpError(401, 'Refresh token expired');
-  }
-
-  // Видаляємо стару сесію
-  await SessionsCollection.deleteOne({ _id: session._id });
+  if (!isSessionToken(refreshToken)) throw createHttpError(401, 'Invalid session');
+  const session = await SessionsCollection.findOneAndDelete({
+    refreshToken,
+    refreshTokenValidUntil: { $gt: new Date() },
+  });
+  if (!session) throw createHttpError(401, 'Invalid session');
 
   // Створюємо нові токени
   const accessToken = crypto.randomBytes(30).toString('base64');
@@ -96,8 +92,8 @@ export const refreshUserSession = async refreshToken => {
   return { accessToken, refreshToken: newRefreshToken, session: newSession };
 };
 
-export const logoutUser = async sessionId => {
-  await SessionsCollection.deleteOne({ _id: sessionId });
+export const logoutUser = async refreshToken => {
+  if (isSessionToken(refreshToken)) await SessionsCollection.deleteOne({ refreshToken });
 };
 
 export const sendPasswordResetEmail = async email => {
